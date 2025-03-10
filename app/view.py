@@ -1,0 +1,86 @@
+import ttkbootstrap as ttk
+from ttkbootstrap.constants import *
+from logic.lexer import Lexer
+
+class LexerApp:
+    def __init__(self, root):
+        self.root = root
+        self.root.title("SQL Lexer")
+        self.root.geometry("1024x720")  # Ventana más grande por defecto
+        self.root.resizable(True, True)  # Hacerla completamente responsive
+
+        # Aplicar tema moderno
+        self.style = ttk.Style("flatly")  # Opciones: "darkly", "flatly", "morph", "superhero"
+
+        # Configuración de grid para hacer todo responsive
+        self.root.columnconfigure(0, weight=1)
+        self.root.rowconfigure(2, weight=1)
+
+        # Título
+        self.label = ttk.Label(root, text="Ingrese una consulta SQL:", font=("Arial", 12, "bold"))
+        self.label.pack(pady=10)
+
+        # Cuadro de entrada
+        self.text_input = ttk.Text(root, height=5, font=("Consolas", 11), wrap="word")
+        self.text_input.pack(fill="x", padx=10, pady=5)
+
+        # Botón de análisis
+        self.analyze_button = ttk.Button(root, text="🔍 Analizar", bootstyle=PRIMARY, command=self.analyze_text)
+        self.analyze_button.pack(pady=10)
+
+        # Sección de resultados con pestañas
+        self.notebook = ttk.Notebook(root)
+        self.notebook.pack(fill="both", expand=True, padx=10, pady=5)
+
+        # Crear pestañas
+        self.lexical_tab = ttk.Frame(self.notebook)
+        self.identifier_tab = ttk.Frame(self.notebook)
+        self.constant_tab = ttk.Frame(self.notebook)
+
+        self.notebook.add(self.lexical_tab, text="📌 Tabla Léxica")
+        self.notebook.add(self.identifier_tab, text="📌 Identificadores")
+        self.notebook.add(self.constant_tab, text="📌 Constantes")
+
+        # Agregar scrollbars y áreas de texto en cada pestaña
+        self.lexical_output = self.create_scrollable_text(self.lexical_tab)
+        self.identifier_output = self.create_scrollable_text(self.identifier_tab)
+        self.constant_output = self.create_scrollable_text(self.constant_tab)
+
+    def create_scrollable_text(self, parent):
+        """Crea un área de texto con scrollbar dentro de un Frame."""
+        frame = ttk.Frame(parent)
+        frame.pack(fill="both", expand=True, padx=5, pady=5)
+
+        text_area = ttk.Text(frame, wrap="word", font=("Consolas", 10))
+        text_area.pack(side="left", fill="both", expand=True)
+
+        scrollbar = ttk.Scrollbar(frame, command=text_area.yview)
+        scrollbar.pack(side="right", fill="y")
+        text_area.config(yscrollcommand=scrollbar.set)
+
+        return text_area
+
+    def analyze_text(self):
+        """Ejecuta el análisis y muestra los resultados en la interfaz."""
+        sql_code = self.text_input.get("1.0", "end").strip()
+        lexer = Lexer(sql_code)
+        error = lexer.tokenize()
+
+        # Limpiar las áreas de salida antes de insertar nuevos resultados
+        self.lexical_output.delete("1.0", "end")
+        self.identifier_output.delete("1.0", "end")
+        self.constant_output.delete("1.0", "end")
+
+        if error:
+            self.lexical_output.insert("1.0", error)
+        else:
+            lex_table, id_table, const_table = lexer.get_results()
+            self.lexical_output.insert("1.0", lex_table)
+            self.identifier_output.insert("1.0", id_table)
+            self.constant_output.insert("1.0", const_table)
+
+# Para probar sin necesidad de `main.py`
+if __name__ == "__main__":
+    root = ttk.Window(themename="flatly")  # Cambia a "darkly", "morph", "superhero" según preferencias
+    app = LexerApp(root)
+    root.mainloop()
