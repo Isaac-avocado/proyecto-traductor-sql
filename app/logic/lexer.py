@@ -38,7 +38,8 @@ class Lexer:
                     lexeme = match.group(0)
                     if token_type:
                         token_info = self.classify_token(lexeme, token_type)
-                        self.tokens.append((self.current_line, lexeme, *token_info))
+                        if token_info:  # Verifica que no sea None
+                            self.tokens.append((self.current_line, lexeme, *token_info))
                     position = match.end()
                     break
             
