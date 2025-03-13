@@ -2,31 +2,42 @@ import ttkbootstrap as ttk
 from ttkbootstrap.constants import *
 from logic.lexer import Lexer
 
+
 class LexerApp:
     def __init__(self, root):
         self.root = root
         self.root.title("SQL Lexer")
-        self.root.geometry("1024x720")  # Ventana más grande por defecto
-        self.root.resizable(True, True)  # Hacerla completamente responsive
+        self.root.geometry("1024x720")
+        self.root.resizable(True, True)
 
-        # Aplicar tema moderno
-        self.style = ttk.Style("flatly")  # Opciones: "darkly", "flatly", "morph", "superhero"
+        self.style = ttk.Style("flatly")
 
-        # Configuración de grid para hacer todo responsive
         self.root.columnconfigure(0, weight=1)
         self.root.rowconfigure(2, weight=1)
 
         # Título
-        self.label = ttk.Label(root, text="Ingrese una consulta SQL:", font=("Arial", 12, "bold"))
+        self.label = ttk.Label(
+            root, text="Ingrese una consulta SQL:", font=("Arial", 12, "bold"))
         self.label.pack(pady=10)
 
         # Cuadro de entrada
-        self.text_input = ttk.Text(root, height=5, font=("Consolas", 11), wrap="word")
+        self.text_input = ttk.Text(
+            root, height=5, font=("Consolas", 11), wrap="word")
         self.text_input.pack(fill="x", padx=10, pady=5)
 
+        # Frame para alinear botones lado a lado
+        self.button_frame = ttk.Frame(root)
+        self.button_frame.pack(pady=10)
+
         # Botón de análisis
-        self.analyze_button = ttk.Button(root, text="🔍 Analizar", bootstyle=PRIMARY, command=self.analyze_text)
-        self.analyze_button.pack(pady=10)
+        self.analyze_button = ttk.Button(
+            self.button_frame, text="🔍 Analizar", bootstyle=PRIMARY, command=self.analyze_text)
+        self.analyze_button.pack(side="left", padx=5)
+
+        # Botón de borrar
+        self.clear_button = ttk.Button(
+            self.button_frame, text="🗑️ Borrar", bootstyle=DANGER, command=self.clear_content)
+        self.clear_button.pack(side="left", padx=5)
 
         # Sección de resultados con pestañas
         self.notebook = ttk.Notebook(root)
@@ -43,11 +54,11 @@ class LexerApp:
 
         # Agregar scrollbars y áreas de texto en cada pestaña
         self.lexical_output = self.create_scrollable_text(self.lexical_tab)
-        self.identifier_output = self.create_scrollable_text(self.identifier_tab)
+        self.identifier_output = self.create_scrollable_text(
+            self.identifier_tab)
         self.constant_output = self.create_scrollable_text(self.constant_tab)
 
     def create_scrollable_text(self, parent):
-        """Crea un área de texto con scrollbar dentro de un Frame."""
         frame = ttk.Frame(parent)
         frame.pack(fill="both", expand=True, padx=5, pady=5)
 
@@ -61,7 +72,6 @@ class LexerApp:
         return text_area
 
     def analyze_text(self):
-        """Ejecuta el análisis y muestra los resultados en la interfaz."""
         sql_code = self.text_input.get("1.0", "end").strip()
         lexer = Lexer(sql_code)
         error = lexer.tokenize()
@@ -79,8 +89,15 @@ class LexerApp:
             self.identifier_output.insert("1.0", id_table)
             self.constant_output.insert("1.0", const_table)
 
-# Para probar sin necesidad de `main.py`
+    def clear_content(self):
+        """Borra el contenido del input y las tablas."""
+        self.text_input.delete("1.0", "end")
+        self.lexical_output.delete("1.0", "end")
+        self.identifier_output.delete("1.0", "end")
+        self.constant_output.delete("1.0", "end")
+
+
 if __name__ == "__main__":
-    root = ttk.Window(themename="flatly")  # Cambia a "darkly", "morph", "superhero" según preferencias
+    root = ttk.Window(themename="flatly")
     app = LexerApp(root)
     root.mainloop()
