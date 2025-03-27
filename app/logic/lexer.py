@@ -10,7 +10,7 @@ from logic.static_table import (
 class Lexer:
     def __init__(self, input_text):
         self.input_text = input_text
-        self.tokens = {}
+        self.tokens = []
         self.identifiers = {}
         self.constants = {}
         self.current_line = 1
@@ -39,19 +39,15 @@ class Lexer:
                     if token_type:
                         token_info = self.classify_token(lexeme, token_type)
                         if token_info:  # Verifica que no sea None
-                            if lexeme in self.tokens:
-                                self.tokens[lexeme][2].add(self.current_line)  # Agrega la línea
-                            else:
-                                self.tokens[lexeme] = [token_info[0], token_info[1], set()]  # Nueva entrada con conjunto vacío
+                            self.tokens.append((self.current_line, lexeme, *token_info))
+                            print(f"Token agregado: Línea {self.current_line}, Lexema: '{lexeme}', Tipo: {token_info}")  # Depuración
 
-                            self.tokens[lexeme][2].add(self.current_line) 
                     position = match.end()
                     break
             
             if not match:
-                print(f"⚠️ Error léxico en línea {self.current_line}, posición {position}: {self.input_text[position]}")
+                return f"⚠️ Error léxico en línea {self.current_line}, posición {position}: {self.input_text[position]}"
                 position += 1  # Evita bucles infinitos
-                continue  
 
             if self.input_text[position - 1] == '\n':
                 self.current_line += 1
@@ -60,29 +56,30 @@ class Lexer:
 
     def classify_token(self, lexeme, default_type):
         """Clasifica el token en palabras reservadas, operadores, delimitadores, identificadores o constantes."""
-        
-        print(f"Clasificando: {lexeme} -> {default_type}")  # Debug
-
+    
         # Verificar si el identificador es una palabra reservada
         if lexeme.upper() in SQL_KEYWORDS:
             return ("KEYWORD", SQL_KEYWORDS[lexeme.upper()])
     
-        # Verificar si es un operador o delimitador
-        elif lexeme in SQL_RELATIONAL_OPERATORS:
-            return ("RELATIONAL_OPERATOR", lexeme)
-        elif lexeme in SQL_DELIMITERS:
-            return ("DELIMITER", lexeme)
+        # Verificar si el identificador es un operador relacional o delimitador
+        elif lexeme in SQL_RELATIONAL_OPERATORS or lexeme in SQL_DELIMITERS:
+            return ("DELIMITER_OR_OPERATOR", lexeme)
     
-        # Identificadores válidos
+        # Si el lexema es un identificador válido (no reservado y contiene solo caracteres permitidos)
         elif re.match(r"^[A-Za-z_][A-Za-z0-9_#@.]*$", lexeme):
-            return self.add_identifier(lexeme)
+            # Ignorar identificadores si son palabras reservadas o si tienen símbolos no permitidos
+            if lexeme.upper() not in SQL_KEYWORDS:  # Asegurarse que no sea una palabra clave
+                return self.add_identifier(lexeme)
+            else:
+                return None  # Ignorarlo (no agregarlo a la lista de tokens)
     
-        # Constantes (números y cadenas)
+        # Si es un número o una cadena, agregarlo a la tabla de constantes
         elif re.match(r"^\d+$", lexeme):
             return self.add_constant(lexeme, "NUMBER")
         elif re.match(r"^'.*'$", lexeme):
             return self.add_constant(lexeme, "STRING")
     
+        # Si no es un identificador válido, operador o constante, lo ignoramos
         return None
 
     def add_identifier(self, lexeme):
@@ -103,10 +100,9 @@ class Lexer:
     def get_results(self):
         """Devuelve las tablas como cadenas de texto para mostrar en la interfaz."""
         lex_table = "📌 Tabla Léxica\n"
-        lex_table += f"{'Línea(s)':<10}{'TOKEN':<15}{'TIPO':<20}{'CÓDIGO'}\n"
-        for lexeme, (token_type, code, lines) in self.tokens.items():
-            lines_str = ",".join(map(str, sorted(lines)))  # Une las líneas con comas
-            lex_table += f"{lines_str:<10}{lexeme:<15}{token_type:<20}{code}\n"
+        lex_table += f"{'Línea':<6}{'TOKEN':<15}{'TIPO':<20}{'CÓDIGO'}\n"
+        for token in self.tokens:
+            lex_table += f"{token[0]:<6}{token[1]:<15}{token[2]:<20}{token[3]}\n"
 
         id_table = "📌 Tabla de Identificadores\n"
         id_table += f"{'IDENTIFICADOR':<15}{'CÓDIGO':<10}{'LÍNEAS'}\n"

@@ -47,16 +47,18 @@ class LexerApp:
         self.lexical_tab = ttk.Frame(self.notebook)
         self.identifier_tab = ttk.Frame(self.notebook)
         self.constant_tab = ttk.Frame(self.notebook)
+        self.error_tab = ttk.Frame(self.notebook)
 
         self.notebook.add(self.lexical_tab, text="📌 Tabla Léxica")
         self.notebook.add(self.identifier_tab, text="📌 Identificadores")
         self.notebook.add(self.constant_tab, text="📌 Constantes")
+        self.notebook.add(self.error_tab, text="⚠️ Errores")
 
         # Agregar scrollbars y áreas de texto en cada pestaña
         self.lexical_output = self.create_scrollable_text(self.lexical_tab)
-        self.identifier_output = self.create_scrollable_text(
-            self.identifier_tab)
+        self.identifier_output = self.create_scrollable_text(self.identifier_tab)
         self.constant_output = self.create_scrollable_text(self.constant_tab)
+        self.error_output = self.create_scrollable_text(self.error_tab)
 
     def create_scrollable_text(self, parent):
         frame = ttk.Frame(parent)
@@ -80,9 +82,10 @@ class LexerApp:
         self.lexical_output.delete("1.0", "end")
         self.identifier_output.delete("1.0", "end")
         self.constant_output.delete("1.0", "end")
+        self.error_output.delete("1.0", "end")
 
         if error:
-            self.lexical_output.insert("1.0", error)
+            self.error_output.insert("1.0", error)
         else:
             lex_table, id_table, const_table = lexer.get_results()
             self.lexical_output.insert("1.0", lex_table)
@@ -95,6 +98,7 @@ class LexerApp:
         self.lexical_output.delete("1.0", "end")
         self.identifier_output.delete("1.0", "end")
         self.constant_output.delete("1.0", "end")
+        self.error_output.delete("1.0", "end")
 
 
 if __name__ == "__main__":
