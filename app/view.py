@@ -1,11 +1,11 @@
 import ttkbootstrap as ttk
 from ttkbootstrap.constants import *
-from logic.lexer import Lexer
-
+from app.controllers.lexer_controller import LexerController  # Importación absoluta
 
 class LexerApp:
     def __init__(self, root):
         self.root = root
+        self.controller = LexerController()
         self.root.title("SQL Lexer")
         self.root.geometry("1024x720")
         self.root.resizable(True, True)
@@ -75,8 +75,7 @@ class LexerApp:
 
     def analyze_text(self):
         sql_code = self.text_input.get("1.0", "end").strip()
-        lexer = Lexer(sql_code)
-        error = lexer.tokenize()
+        result = self.controller.analyze_text(sql_code)
 
         # Limpiar las áreas de salida antes de insertar nuevos resultados
         self.lexical_output.delete("1.0", "end")
@@ -84,10 +83,28 @@ class LexerApp:
         self.constant_output.delete("1.0", "end")
         self.error_output.delete("1.0", "end")
 
-        if error:
-            self.error_output.insert("1.0", error)
+        if "error" in result:
+            self.error_output.insert("1.0", result["error"])
         else:
-            lex_table, id_table, const_table = lexer.get_results()
+            tokens = result.get("tokens", [])
+            identifiers = result.get("identifiers", {})
+            constants = result.get("constants", {})
+
+            lex_table = "📌 Tabla Léxica\n"
+            lex_table += f"{'Línea':<6}{'TOKEN':<15}{'TIPO':<20}{'CÓDIGO'}\n"
+            for token in tokens:
+                lex_table += f"{token[0]:<6}{token[1]:<15}{token[2]:<20}{token[3]}\n"
+
+            id_table = "📌 Tabla de Identificadores\n"
+            id_table += f"{'IDENTIFICADOR':<15}{'CÓDIGO':<10}{'LÍNEAS'}\n"
+            for identifier, (code, line) in identifiers.items():
+                id_table += f"{identifier:<15}{code:<10}{line}\n"
+
+            const_table = "📌 Tabla de Constantes\n"
+            const_table += f"{'CONSTANTE':<15}{'TIPO':<10}{'CÓDIGO'}\n"
+            for const, (const_type, code) in constants.items():
+                const_table += f"{const:<15}{const_type:<10}{code}\n"
+
             self.lexical_output.insert("1.0", lex_table)
             self.identifier_output.insert("1.0", id_table)
             self.constant_output.insert("1.0", const_table)
