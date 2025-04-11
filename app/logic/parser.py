@@ -6,15 +6,16 @@ class Parser:
         self.grammar = """
             start: "SELECT" fields "FROM" tables ("WHERE" conditions)? ";"
             fields: "*" | field ("," field)*
-            field: CNAME
-            tables: CNAME ("," CNAME)*
+            field: IDENTIFIER
+            tables: IDENTIFIER ("," IDENTIFIER)*
             conditions: condition ("AND" condition | "OR" condition)*
             condition: field operator value
             operator: "=" | ">" | "<" | ">=" | "<="
-            value: ESCAPED_STRING | NUMBER | CNAME
+            value: STRING | NUMBER | IDENTIFIER  // Cambiado para incluir STRING
 
-            %import common.CNAME
-            %import common.ESCAPED_STRING
+            IDENTIFIER: /[A-Za-z_][A-Za-z0-9_#@]*(\\.[A-Za-z_][A-Za-z0-9_#@]*)*/
+            STRING: /'[^']*'/  // Define cadenas entre comillas simples
+
             %import common.NUMBER
             %import common.WS
             %ignore WS

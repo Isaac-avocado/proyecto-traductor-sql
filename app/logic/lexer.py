@@ -19,12 +19,12 @@ class Lexer:
     def tokenize(self):
         """Tokeniza el texto de entrada y clasifica los tokens."""
         patterns = [
-            (r"[A-Za-z_][A-Za-z0-9_#@]*(\.[A-Za-z_][A-Za-z0-9_#@]*)?", "IDENTIFIER"),  # Modificado
+            (r"[A-Za-z_][A-Za-z0-9_#@]*(\.[A-Za-z_][A-Za-z0-9_#@]*)?", "IDENTIFIER"),  # Modificado para aceptar puntos
             (r"[0-9]+", "NUMBER"),
-            (r"'[^']*'", "STRING"),
+            (r"'[^']*'", "STRING"),  # Reconoce cadenas entre comillas simples
             (r"[+\-*/]", "OPERATOR"),
             (r"[<>]=?|=", "RELATIONAL_OPERATOR"),
-            (r"[(),;]", "DELIMITER"),  # Sin el punto
+            (r"[(),;]", "DELIMITER"),
             (r"\s+", None),
         ]
 

@@ -12,4 +12,5 @@ class ParserController:
         if result["success"]:
             return {"parser_success": "✅ Análisis sintáctico completado correctamente."}
         else:
+            # Devuelve el mensaje de error detallado proporcionado por Lark
             return {"parser_errors": [f"❌ Error de análisis sintáctico: {result['error']}"]}
