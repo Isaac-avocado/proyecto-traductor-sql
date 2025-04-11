@@ -7,6 +7,7 @@ class LexerApp:
     def __init__(self, root):
         self.root = root
         self.controller = LexerController()
+        self.parser_controller = ParserController()  # Inicializar el controlador del parser
         self.root.title("SQL Lexer")
         self.root.geometry("1024x720")
         self.root.resizable(True, True)
@@ -87,7 +88,6 @@ class LexerApp:
     def analyze_text(self):
         sql_code = self.text_input.get("1.0", "end").strip()
 
-        # Verificar si el cuadro de texto está vacío
         if not sql_code:
             self.error_output.delete("1.0", "end")
             self.error_output.insert("1.0", "⚠️ Error: El cuadro de texto está vacío. Ingresa una consulta SQL.")
@@ -95,7 +95,6 @@ class LexerApp:
 
         result = self.controller.analyze_text(sql_code)
 
-        # Limpiar las áreas de salida antes de insertar nuevos resultados
         self.lexical_output.delete("1.0", "end")
         self.identifier_output.delete("1.0", "end")
         self.constant_output.delete("1.0", "end")
@@ -128,17 +127,15 @@ class LexerApp:
             self.constant_output.insert("1.0", const_table)
 
     def analyze_syntax(self):
-        # Verificar si el lexer está inicializado
-        if not self.controller.lexer or not self.controller.lexer.tokens:
+        sql_code = self.text_input.get("1.0", "end").strip()
+
+        if not sql_code:
             self.syntax_output.delete("1.0", "end")
-            self.syntax_output.insert("1.0", "⚠️ Error: Realiza primero el análisis léxico antes del análisis sintáctico.")
+            self.syntax_output.insert("1.0", "⚠️ Error: El cuadro de texto está vacío. Ingresa una consulta SQL.")
             return
 
-        tokens = self.controller.lexer.tokens  # Obtener los tokens generados por el lexer
-        parser_controller = ParserController(tokens)
-        result = parser_controller.analyze()
+        result = self.parser_controller.analyze(sql_code)
 
-        # Limpiar la pestaña de errores sintácticos
         self.syntax_output.delete("1.0", "end")
 
         if "parser_success" in result:
