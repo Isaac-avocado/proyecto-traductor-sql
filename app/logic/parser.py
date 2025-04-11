@@ -1,102 +1,54 @@
-import re
-
 class Parser:
-    def __init__(self, lexemes):
-        self.tokens = lexemes
+    def __init__(self, tokens, parsing_table, grammar, start_symbol='S'):
+        self.tokens = tokens
+        self.parsing_table = parsing_table
+        self.grammar = grammar
+        self.start_symbol = start_symbol
+        self.stack = [start_symbol]
         self.index = 0
-        self.error = None
-
-    def match(self, expected):
-        if self.index < len(self.tokens) and self.tokens[self.index].upper() == expected:
-            print(f"[DEBUG] Coincide con: {expected}")
-            self.index += 1
-            return True
-        return False
+        self.errors = []
 
     def current_token(self):
-        return self.tokens[self.index] if self.index < len(self.tokens) else None
+        if self.index < len(self.tokens):
+            token_code = self.tokens[self.index][3]  # Código del token
+            # Mapear identificadores (401-500) al código genérico 30
+            if 400 <= token_code <= 500:
+                return 30
+            if 600 <= token_code <= 100:
+                return 30
+            return token_code
+        return '$'  # Fin de entrada
 
     def parse(self):
-        # Comenzamos con la verificación de 'SELECT'
-        if not self.match("SELECT"):
-            self.error = "Error: se esperaba 'SELECT'"
-            print(f"[ERROR] {self.error}")
-            return False
+        stack = [self.start_symbol]
+        token_stream = [token[3] for token in self.tokens] + ['$']  # Añadimos EOF
 
-        # Analizar columnas (al menos una)
-        if not self.valid_identifier(self.current_token()):
-            self.error = f"Error: nombre de columna inválido '{self.current_token()}'"
-            print(f"[ERROR] {self.error}")
-            return False
-        print(f"[DEBUG] Columna válida: {self.current_token()}")
-        self.index += 1
+        while stack:
+            top = stack.pop()
+            current = self.current_token()
 
-        while self.current_token() == ",":
-            print(f"[DEBUG] Encontrado coma, esperando otra columna")
-            self.index += 1
-            if not self.valid_identifier(self.current_token()):
-                self.error = f"Error: nombre de columna inválido '{self.current_token()}'"
-                print(f"[ERROR] {self.error}")
+            if top == current:  # Coincide el token actual con el tope de la pila
+                self.index += 1
+            elif top in self.grammar:  # Es un no terminal
+                production = self.parsing_table.get((top, current))
+                if production:
+                    if production != ['ε']:
+                        stack.extend(reversed(production))
+                else:
+                    self.errors.append(
+                        f"Error de sintaxis: se esperaba algo diferente a '{current}' en la posición {self.index + 1}. "
+                        f"Producción esperada: {self.grammar.get(top, 'desconocida')}")
+                    return False
+            else:  # Error de sintaxis
+                self.errors.append(
+                    f"Error de sintaxis: se esperaba '{top}' pero se encontró '{current}' en la posición {self.index + 1}.")
                 return False
-            print(f"[DEBUG] Columna válida: {self.current_token()}")
-            self.index += 1
 
-        if not self.match("FROM"):
-            self.error = "Error: se esperaba 'FROM'"
-            print(f"[ERROR] {self.error}")
+        if self.index == len(self.tokens):
+            return True
+        else:
+            self.errors.append("Error: tokens restantes después del análisis.")
             return False
 
-        if not self.valid_identifier(self.current_token()):
-            self.error = "Error: nombre de tabla inválido"
-            print(f"[ERROR] {self.error}")
-            return False
-        print(f"[DEBUG] Tabla válida: {self.current_token()}")
-        self.index += 1
-
-        if self.match("WHERE"):
-            print(f"[DEBUG] Encontrado 'WHERE', analizando condición")
-
-            # Esperamos: IDENTIFICADOR OPERADOR CONSTANTE
-            if not self.valid_identifier(self.current_token()):
-                self.error = f"Error: identificador inválido en WHERE '{self.current_token()}'"
-                print(f"[ERROR] {self.error}")
-                return False
-            print(f"[DEBUG] Identificador válido en WHERE: {self.current_token()}")
-            self.index += 1
-
-            if not self.valid_operator(self.current_token()):
-                self.error = f"Error: operador inválido en WHERE '{self.current_token()}'"
-                print(f"[ERROR] {self.error}")
-                return False
-            print(f"[DEBUG] Operador válido en WHERE: {self.current_token()}")
-            self.index += 1
-
-            if not self.valid_constant(self.current_token()):
-                self.error = f"Error: constante inválida en WHERE '{self.current_token()}'"
-                print(f"[ERROR] {self.error}")
-                return False
-            print(f"[DEBUG] Constante válida en WHERE: {self.current_token()}")
-            self.index += 1
-
-        if self.current_token() != ";":
-            self.error = "Error: falta ';' al final de la sentencia"
-            print(f"[ERROR] {self.error}")
-            return False
-
-        print("[DEBUG] Sentencia SQL parseada correctamente.")
-        return True
-
-    def valid_identifier(self, token):
-        # Verifica que el token sea un identificador válido (palabra que empieza con letra o guion bajo)
-        return token is not None and re.match(r"^[a-zA-Z_][a-zA-Z0-9_]*$", token)
-
-    def valid_operator(self, token):
-        # Verifica que el token sea uno de los operadores válidos
-        return token in ["=", "!=", "<", "<=", ">", ">="]
-
-    def valid_constant(self, token):
-        # Verifica que el token sea una constante válida (número o cadena entre comillas)
-        return token is not None and (re.match(r"^\d+$", token) or re.match(r"^'.*'$", token))
-
-    def get_error(self):
-        return self.error
+    def get_errors(self):
+        return self.errors

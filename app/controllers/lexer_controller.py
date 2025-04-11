@@ -6,6 +6,7 @@ class LexerController:
 
     def analyze_text(self, input_text):
         """Analiza el texto ingresado y devuelve los resultados."""
+        # Crear una nueva instancia del lexer para reiniciar los datos
         self.lexer = Lexer(input_text)
         error = self.lexer.tokenize()
         if error:

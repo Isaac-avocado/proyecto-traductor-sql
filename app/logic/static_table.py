@@ -2,32 +2,32 @@
 
 # Tabla de palabras reservadas (lexema: (símbolo, id))
 SQL_KEYWORDS = {
-    "SELECT": ("s", 10),
-    "FROM": ("f", 11),
-    "WHERE": ("w", 12),
-    "IN": ("n", 13),
-    "AND": ("y", 14),
-    "OR": ("o", 15),
-    "CREATE": ("c", 16),
-    "TABLE": ("t", 17),
-    "CHAR": ("h", 18),
-    "NUMERIC": ("u", 19),
-    "NOT": ("e", 20),
-    "NULL": ("g", 21),
-    "CONSTRAINT": ("b", 22),
-    "KEY": ("k", 23),
-    "PRIMARY": ("p", 24),
-    "FOREIGN": ("j", 25),
-    "REFERENCES": ("l", 26),
-    "INSERT": ("m", 27),
-    "INTO": ("q", 28),
-    "VALUES": ("v", 29)
+    "SELECT": (10),
+    "FROM": (11),
+    "WHERE": (12),
+    "IN": (13),
+    "AND": (14),
+    "OR": (15),
+    "CREATE": (16),
+    "TABLE": (17),
+    "CHAR": (18),
+    "NUMERIC": (19),
+    "NOT": (20),
+    "NULL": (21),
+    "CONSTRAINT": (22),
+    "KEY": (23),
+    "PRIMARY": (24),
+    "FOREIGN": (25),
+    "REFERENCES": (26),
+    "INSERT": (27),
+    "INTO": (28),
+    "VALUES": (29)
 }
 
 # Tabla de delimitadores (delimitador: id)
 SQL_DELIMITERS = {
     ",": 50,
-    ".": 51,
+    #".": 51,
     "(": 52,
     ")": 53,
     "'": 54,
