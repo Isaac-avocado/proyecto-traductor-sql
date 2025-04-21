@@ -1,19 +1,29 @@
 from lark import Lark, UnexpectedInput
 
+
 class Parser:
     def __init__(self):
         # Definir la gramática SQL en formato EBNF
         self.grammar = """
-            start: "SELECT" fields "FROM" tables ("WHERE" conditions)? ";"
+            start: "SELECT" fields "FROM" tables ("WHERE" conditions)? ";"?
+
             fields: "*" | field ("," field)*
             field: IDENTIFIER
-            tables: IDENTIFIER ("," IDENTIFIER)*
-            conditions: condition ("AND" condition | "OR" condition)*
+
+            tables: table_alias ("," table_alias)*
+            table_alias: IDENTIFIER (IDENTIFIER)?
+
+            conditions: condition (("AND" | "OR") condition)*
+
+            // Condición puede ser con operadores comunes o con IN y subconsulta
             condition: field operator value
-                     | field "IN" "(" value_list ")"  // Agregado para manejar IN
+                     | field "IN" "(" subquery ")"
+
             operator: "=" | ">" | "<" | ">=" | "<="
+
             value: STRING | NUMBER | IDENTIFIER
-            value_list: value ("," value)*
+
+            subquery: "SELECT" fields "FROM" tables ("WHERE" conditions)?   // Subconsulta sin punto y coma
 
             IDENTIFIER: /[A-Za-z_][A-Za-z0-9_#@]*(\\.[A-Za-z_][A-Za-z0-9_#@]*)*/
             STRING: /'[^']*'/  // Define cadenas entre comillas simples

@@ -1,6 +1,7 @@
-# parser_controller.py
+# parsercontroller.py
 
 from app.logic.parser import Parser
+
 
 class ParserController:
     def __init__(self):
@@ -12,5 +13,5 @@ class ParserController:
         if result["success"]:
             return {"parser_success": "✅ Análisis sintáctico completado correctamente."}
         else:
-            # Devuelve el mensaje de error detallado proporcionado por Lark
+            # Devuelve el mensaje de error detallado con el código
             return {"parser_errors": [f"❌ Error de análisis sintáctico: {result['error']}"]}
