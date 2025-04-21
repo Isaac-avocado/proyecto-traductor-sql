@@ -5,7 +5,7 @@ SQL_KEYWORDS = {
     "SELECT": (10),
     "FROM": (11),
     "WHERE": (12),
-    "IN": (13),
+    "IN": (13),  # Asegúrate de que IN esté definido aquí
     "AND": (14),
     "OR": (15),
     "CREATE": (16),

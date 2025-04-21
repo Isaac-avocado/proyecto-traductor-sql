@@ -10,8 +10,10 @@ class Parser:
             tables: IDENTIFIER ("," IDENTIFIER)*
             conditions: condition ("AND" condition | "OR" condition)*
             condition: field operator value
+                     | field "IN" "(" value_list ")"  // Agregado para manejar IN
             operator: "=" | ">" | "<" | ">=" | "<="
-            value: STRING | NUMBER | IDENTIFIER  // Cambiado para incluir STRING
+            value: STRING | NUMBER | IDENTIFIER
+            value_list: value ("," value)*
 
             IDENTIFIER: /[A-Za-z_][A-Za-z0-9_#@]*(\\.[A-Za-z_][A-Za-z0-9_#@]*)*/
             STRING: /'[^']*'/  // Define cadenas entre comillas simples
